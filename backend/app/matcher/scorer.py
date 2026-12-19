@@ -1,4 +1,5 @@
 from typing import Dict, List, Optional
+from rapidfuzz import fuzz
 
 WEIGHTS = {
     "keyword": 0.30,
@@ -29,11 +30,17 @@ def experience_score(
 def certification_score(
     resume_certs: List[str],
     required_certs: List[str],
+    threshold: int = 80,
 ) -> float:
+    """Share of REQUIRED certs found in the resume (fuzzy, same rule as gap_analyzer)."""
     if not required_certs:
         return 1.0
-    req_set = {c.lower() for c in required_certs}
-    matched = sum(1 for c in resume_certs if c.lower() in req_set)
+    have = [c.lower().strip() for c in resume_certs]
+    matched = 0
+    for req in required_certs:
+        r = req.lower().strip()
+        if any(fuzz.token_sort_ratio(r, h) >= threshold for h in have):
+            matched += 1
     return matched / len(required_certs)
 
 def compute_final_score(

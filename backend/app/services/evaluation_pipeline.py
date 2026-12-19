@@ -10,7 +10,9 @@ from backend.app.models.job_description import JobDescription
 from backend.app.models.resume import Resume
 
 
-def run_evaluation(db: Session, resume: Resume, jd: JobDescription) -> Evaluation:
+def run_evaluation(
+    db: Session, resume: Resume, jd: JobDescription, use_llm: bool = True
+) -> Evaluation:
     resume_entities = resume.entities or {}
     jd_structured = jd.structured_fields or {}
     kw_score, missing_skills_kw = keyword_score(
@@ -40,6 +42,7 @@ def run_evaluation(db: Session, resume: Resume, jd: JobDescription) -> Evaluatio
         resume_text=resume.raw_text or "",
         gaps=gaps,
         score=final_score,
+        use_llm=use_llm,
     )
 
     evaluation = Evaluation(

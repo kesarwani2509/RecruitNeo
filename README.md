@@ -90,19 +90,47 @@ Most resume screeners hand recruiters an opaque number and stop there. RecruitNe
 ##  Quick Start
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.11 (recommended; avoids building `psycopg2-binary` from source)
+- [uv](https://docs.astral.sh/uv/) (recommended) or `pip`
 - PostgreSQL 14+ (optional — SQLite works out of the box)
 - [Gemini API Key](https://makersuite.google.com/app/apikey) (optional — fallback feedback available)
 
 ### Local Development
+
+#### Option 1: Using `uv` (Recommended)
 
 ```bash
 # 1. Clone & enter
 git clone https://github.com/kesarwani2509/RecruitNeo.git
 cd RecruitNeo
 
-# 2. Create virtual environment
-python3 -m venv .venv
+# 2. Pin Python 3.11 and install dependencies
+uv python pin 3.11
+uv sync
+
+# 3. Download spaCy model
+uv run python -m spacy download en_core_web_sm
+
+# 4. Configure environment
+cp .env.example .env
+# Edit .env with your values (see Environment Variables below)
+
+# 5. Start backend (Terminal 1)
+uv run uvicorn backend.app.main:app --reload
+
+# 6. Start frontend (Terminal 2)
+uv run streamlit run frontend/dashboard.py
+```
+
+#### Option 2: Using `venv` + `pip`
+
+```bash
+# 1. Clone & enter
+git clone https://github.com/kesarwani2509/RecruitNeo.git
+cd RecruitNeo
+
+# 2. Create virtual environment (Python 3.11)
+python3.11 -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 
 # 3. Install dependencies
@@ -214,26 +242,26 @@ All endpoints (except `/api/auth/*`) require `Authorization: Bearer <token>` hea
 
 ### Install Dev Dependencies
 ```bash
+# Using uv
+uv sync --extra dev
+uv run pre-commit install
+
+# Or using pip
 pip install -e ".[dev]"
-# Or manually:
-pip install ruff mypy pytest pytest-asyncio httpx pre-commit
 pre-commit install
 ```
 
 ### Code Quality Commands
 ```bash
 # Lint + auto-fix
-ruff check --fix backend/ frontend/ tests/
-ruff format backend/ frontend/ tests/
+uv run ruff check --fix backend/ frontend/ tests/
+uv run ruff format backend/ frontend/ tests/
 
 # Type check
-mypy backend/ frontend/ --config-file pyproject.toml
+uv run mypy backend/ frontend/ --config-file pyproject.toml
 
 # Run tests
-pytest tests/ -v --tb=short
-
-# Run with coverage
-pytest --cov=backend --cov=frontend --cov-report=html
+uv run pytest tests/ -v --tb=short
 ```
 
 ### Database Migrations

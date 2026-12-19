@@ -22,6 +22,13 @@ def test_certification_score():
     assert certification_score(["aws certified"], ["aws certified", "pmp"]) == 0.5
     assert certification_score([], []) == 1.0
 
+
+def test_certification_score_fuzzy_and_capped():
+    # wording differs but it is the same cert (gap_analyzer already treats it as present)
+    assert certification_score(["AWS Certified Solutions Architect"], ["AWS Solutions Architect"]) == 1.0
+    # duplicate certs in a resume must not push the score above 1.0
+    assert certification_score(["pmp", "pmp", "pmp"], ["pmp", "aws"]) == 0.5
+
 def test_compute_final_score_bounds():
     s = compute_final_score(1.0, 1.0, 1.0, 1.0)
     assert s == 100

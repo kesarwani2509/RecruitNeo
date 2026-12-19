@@ -61,7 +61,8 @@ async def upload_resume(
         return [EvaluationResponse.model_validate(evaluation)]
 
     jds = db.query(JobDescription).all()
-    evaluations = [run_evaluation(db, resume, jd) for jd in jds]
+    # bulk path: template feedback only, so one upload does not trigger one LLM call per JD
+    evaluations = [run_evaluation(db, resume, jd, use_llm=False) for jd in jds]
     db.commit()
     return [EvaluationResponse.model_validate(e) for e in evaluations]
 
